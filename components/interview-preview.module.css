@@ -1,0 +1,141 @@
+.preview {
+  position: relative;
+  isolation: isolate;
+  color-scheme: dark;
+  background: radial-gradient(ellipse at 50% 34%, #102e55, #0a1525 64%, #080d16);
+  border-color: #274669;
+  box-shadow: 0 32px 70px -40px #1d65c8;
+  animation-delay: 100ms;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  min-height: 10.75rem;
+  place-items: center;
+  overflow: hidden;
+}
+
+.stage::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background-image: linear-gradient(#93c5fd18 1px, transparent 1px),
+    linear-gradient(90deg, #93c5fd18 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(ellipse, black, transparent 74%);
+}
+
+.orbit,
+.orbitInner {
+  position: absolute;
+  width: 8.5rem;
+  aspect-ratio: 1;
+  border: 1px solid #93c5fd42;
+  border-radius: 50%;
+}
+
+.orbitInner {
+  width: 6.5rem;
+  border-color: #93c5fd32;
+  border-style: dashed;
+}
+
+.orbit {
+  animation: sweep 4.2s cubic-bezier(0.35, 0, 0.25, 1) both;
+}
+
+.satellite {
+  position: absolute;
+  top: 50%;
+  right: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a5f3fc;
+  box-shadow: 0 0 12px #67e8f9;
+  transform: translateY(-50%);
+}
+
+.core {
+  z-index: 1;
+  display: grid;
+  width: 4.5rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid #93c5fd9c;
+  border-radius: 50%;
+  color: #e0f2fe;
+  background: radial-gradient(circle at 35% 22%, #2563a8, #12345a 72%);
+  box-shadow: 0 0 30px #3b82f666, inset 0 0 14px #bfdbfe45;
+}
+
+.star {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #93c5fd;
+  box-shadow: 0 0 9px #93c5fd;
+  animation: twinkle 1.35s ease-in-out 3;
+}
+
+.starOne { top: 28%; left: 23%; }
+.starTwo { top: 65%; left: 75%; animation-delay: 250ms; }
+.starThree { top: 32%; left: 82%; animation-delay: 450ms; }
+
+.question,
+.response,
+.feedback {
+  animation: reveal 420ms ease-out both;
+}
+
+.question { animation-delay: 330ms; }
+.response { animation-delay: 850ms; }
+.feedback { animation-delay: 2.5s; }
+
+.waveform {
+  display: flex;
+  height: 2rem;
+  flex-shrink: 0;
+  align-items: center;
+  gap: clamp(2px, 0.5vw, 4px);
+}
+
+.waveform span {
+  width: 3px;
+  height: calc(var(--bar-height) * 2);
+  border-radius: 5px;
+  background: #93c5fd;
+  animation: wave 650ms ease-in-out calc(1s + var(--bar-delay)) 2 alternate;
+}
+
+@keyframes sweep {
+  from { transform: rotate(-95deg); }
+  to { transform: rotate(235deg); }
+}
+
+@keyframes twinkle {
+  50% { opacity: 0.45; transform: scale(0.7); }
+}
+
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes wave {
+  to { transform: scaleY(0.38); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview,
+  .orbit,
+  .star,
+  .question,
+  .response,
+  .feedback,
+  .waveform span {
+    animation: none;
+  }
+}

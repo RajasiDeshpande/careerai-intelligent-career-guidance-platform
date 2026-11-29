@@ -1,0 +1,124 @@
+.panel {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: 12rem;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #244469;
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(ellipse at 50% 47%, #153d6a, transparent 67%),
+    linear-gradient(155deg, #0c1c31, #080e18 78%);
+  color: #a9d6ff;
+}
+
+.panel::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background-image: radial-gradient(#8ec8ff54 1px, transparent 1px);
+  background-size: 1rem 1rem;
+  mask-image: radial-gradient(ellipse, #000 17%, transparent 79%);
+}
+
+.constellation {
+  position: relative;
+  display: grid;
+  width: min(90%, 17rem);
+  height: 10.5rem;
+  place-items: center;
+}
+
+.orbit,
+.innerOrbit,
+.core,
+.tile {
+  position: absolute;
+  aspect-ratio: 1;
+}
+
+.orbit,
+.innerOrbit {
+  width: 8.5rem;
+  border: 1px solid #71b7ff4f;
+  border-radius: 50%;
+  box-shadow: 0 0 24px #428fff20;
+}
+
+.orbit::after {
+  position: absolute;
+  top: 50%;
+  left: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #90dcff;
+  box-shadow: 0 0 12px #57bdff;
+  content: "";
+}
+
+.innerOrbit {
+  width: 6.8rem;
+  border-color: #71b7ff45;
+  border-style: dashed;
+}
+
+.core,
+.tile {
+  display: grid;
+  place-items: center;
+  border: 1px solid #78c0ff77;
+  background: linear-gradient(150deg, #205388, #101e33 75%);
+}
+
+.core {
+  width: 5rem;
+  border-radius: 24%;
+  box-shadow: 0 0 40px #438dff4a, inset 0 0 16px #9bd4ff22;
+}
+
+.tile {
+  width: 2.6rem;
+  border-radius: 28%;
+  box-shadow: 0 12px 26px #030a1690;
+}
+
+.code { top: 16%; left: 10%; --tilt: -10deg; --delay: 0ms; }
+.chip { top: 15%; right: 9%; --tilt: 10deg; --delay: 220ms; }
+.chart { right: 14%; bottom: 3%; --tilt: -8deg; --delay: 380ms; }
+
+.tile {
+  transform: rotate(var(--tilt));
+}
+
+@media (min-width: 1024px) {
+  .constellation {
+    width: min(90%, 25rem);
+    height: 20rem;
+  }
+
+  .orbit { width: 16rem; }
+  .innerOrbit { width: 12.5rem; }
+  .core { width: 8rem; }
+  .tile { width: 3.5rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .orbit {
+    animation: sweep 4.2s ease-in-out both;
+  }
+
+  .tile {
+    animation: float 2.2s ease-in-out var(--delay) 2;
+  }
+}
+
+@keyframes sweep {
+  from { transform: rotate(18deg); }
+  to { transform: rotate(342deg); }
+}
+
+@keyframes float {
+  50% { transform: translateY(-9px) rotate(var(--tilt)); }
+}

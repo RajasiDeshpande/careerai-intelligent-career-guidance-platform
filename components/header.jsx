@@ -23,46 +23,39 @@ export default async function Header() {
   await checkUser();
 
   return (
-    <header className="fixed top-0 w-full border-b bg-background/80 backdrop-blur-md z-50 supports-[backdrop-filter]:bg-background/60">
-      <nav className="container mx-auto px-4 h-16 flex items-center justify-between">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/95 backdrop-blur-xl supports-[backdrop-filter]:bg-background/80">
+      <nav aria-label="Main navigation" className="career-shell flex h-16 items-center justify-between gap-3">
         <Link href="/">
           <Image
             src={"/logo.png"}
-            alt="Sensai Logo"
+            alt="CareerAI home"
             width={200}
             height={60}
-            className="h-12 py-1 w-auto object-contain"
+            className="h-10 w-auto rounded-lg object-contain sm:h-12"
           />
         </Link>
 
         {/* Action Buttons */}
         <div className="flex items-center space-x-2 md:space-x-4">
           <SignedIn>
-            <Link href="/dashboard">
-              <Button
-                variant="outline"
-                className="hidden md:inline-flex items-center gap-2"
-              >
-                <LayoutDashboard className="h-4 w-4" />
-                Industry Insights
-              </Button>
-              <Button variant="ghost" className="md:hidden w-10 h-10 p-0">
-                <LayoutDashboard className="h-4 w-4" />
-              </Button>
-            </Link>
-
+            <Button asChild variant="outline" className="h-10 max-md:w-10 max-md:px-0">
+              <Link href="/dashboard">
+                <LayoutDashboard aria-hidden="true" className="size-4" />
+                <span className="max-md:sr-only">Industry Insights</span>
+              </Link>
+            </Button>
             {/* Growth Tools Dropdown */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button className="flex items-center gap-2">
+                <Button className="h-10 gap-2">
                   <StarsIcon className="h-4 w-4" />
-                  <span className="hidden md:block">Growth Tools</span>
+                  <span className="max-md:sr-only">Growth Tools</span>
                   <ChevronDown className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuContent align="end" sideOffset={8} className="w-52 rounded-xl p-1.5">
                 <DropdownMenuItem asChild>
-                  <Link href="/resume" className="flex items-center gap-2">
+                  <Link href="/resume" className="h-10 gap-2">
                     <FileText className="h-4 w-4" />
                     Build Resume
                   </Link>
@@ -70,14 +63,14 @@ export default async function Header() {
                 <DropdownMenuItem asChild>
                   <Link
                     href="/ai-cover-letter"
-                    className="flex items-center gap-2"
+                    className="h-10 gap-2"
                   >
                     <PenBox className="h-4 w-4" />
                     Cover Letter
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href="/interview" className="flex items-center gap-2">
+                  <Link href="/interview" className="h-10 gap-2">
                     <GraduationCap className="h-4 w-4" />
                     Interview Prep
                   </Link>
@@ -88,7 +81,7 @@ export default async function Header() {
 
           <SignedOut>
             <SignInButton>
-              <Button variant="outline">Sign In</Button>
+              <Button variant="outline" className="h-10">Sign In</Button>
             </SignInButton>
           </SignedOut>
 

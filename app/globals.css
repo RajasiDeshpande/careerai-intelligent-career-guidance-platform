@@ -3,62 +3,37 @@
 @tailwind utilities;
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: system-ui, "Segoe UI", sans-serif;
 }
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
+    color-scheme: dark;
+    --background: 220 23% 5%;
+    --foreground: 214 45% 97%;
+    --card: 220 35% 9%;
+    --card-foreground: 214 45% 97%;
+    --popover: 220 35% 9%;
+    --popover-foreground: 214 45% 97%;
+    --primary: 211 100% 65%;
+    --primary-foreground: 220 46% 9%;
+    --secondary: 220 36% 15%;
+    --secondary-foreground: 214 45% 97%;
+    --muted: 220 34% 13%;
+    --muted-foreground: 214 27% 73%;
+    --accent: 216 48% 18%;
+    --accent-foreground: 211 100% 87%;
+    --destructive: 0 70% 44%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 216 32% 22%;
+    --input: 215 30% 38%;
+    --ring: 211 100% 68%;
+    --chart-1: 207 96% 75%;
+    --chart-2: 212 94% 59%;
+    --chart-3: 221 81% 52%;
+    --chart-4: 195 82% 61%;
+    --chart-5: 200 58% 43%;
     --radius: 0.5rem;
-  }
-  .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
   }
 }
 
@@ -72,52 +47,79 @@ body {
 }
 
 @layer utilities {
-  .gradient {
-    @apply bg-gradient-to-b from-gray-400 via-gray-200 to-gray-600;
-  }
   .gradient-title {
-    @apply gradient font-extrabold tracking-tighter text-transparent bg-clip-text pb-2 pr-2;
+    @apply bg-gradient-to-br from-foreground to-primary bg-clip-text pb-2 pr-2 font-extrabold tracking-tight text-transparent;
   }
 }
 
-.hero-image-wrapper {
-  perspective: 1000px;
+.career-shell {
+  width: min(100% - 2rem, 76rem);
+  margin-inline: auto;
 }
 
-.hero-image {
-  /* transform: rotateX(20deg) scale(0.9) translateY(-50); */
-  transform: rotateX(15deg) scale(1);
-  transition: transform 0.5s ease-out;
-  will-change: transform;
+.career-hero {
+  padding-block: clamp(7.5rem, 12vw, 11rem) clamp(3.5rem, 7vw, 6rem);
+  background:
+    radial-gradient(ellipse at 76% 46%, hsl(var(--primary) / 0.17), transparent 60%),
+    linear-gradient(145deg, hsl(var(--muted)), hsl(var(--background)) 70%);
 }
 
-.hero-image.scrolled {
-  transform: rotateX(0deg) scale(1) translateY(40px);
+.career-section {
+  padding-block: clamp(3.5rem, 7vw, 6rem);
 }
 
-.grid-background {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-      to right,
-      rgba(255, 255, 255, 0.1) 1px,
-      transparent 1px
-    ),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-  background-size: 50px 50px;
-  pointer-events: none;
-  z-index: -1;
+.career-heading {
+  @apply text-balance text-3xl font-bold tracking-tight sm:text-4xl;
 }
 
-.grid-background::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(circle, transparent, rgba(0, 0, 0, 0.9));
+.career-icon {
+  @apply grid size-11 place-items-center rounded-xl bg-primary/10 text-primary;
+}
+
+.career-icon svg {
+  @apply m-0 size-5;
+}
+
+.career-cta {
+  background: radial-gradient(ellipse at 85% 20%, hsl(var(--primary) / 0.18), transparent 70%),
+    hsl(var(--card));
+}
+
+.career-enter {
+  animation: career-enter 480ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes career-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .career-lift {
+    transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .career-lift:hover {
+    transform: translateY(-4px);
+    border-color: hsl(var(--primary) / 0.55);
+    box-shadow: 0 14px 28px -20px hsl(var(--primary) / 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

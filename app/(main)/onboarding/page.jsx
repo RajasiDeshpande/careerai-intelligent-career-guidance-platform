@@ -11,9 +11,5 @@ export default async function OnboardingPage() {
     redirect("/dashboard");
   }
 
-  return (
-    <main>
-      <OnboardingForm industries={industries} />
-    </main>
-  );
+  return <OnboardingForm industries={industries} />;
 }

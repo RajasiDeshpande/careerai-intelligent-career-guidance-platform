@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,7 +12,6 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -29,10 +29,12 @@ import {
 import useFetch from "@/hooks/use-fetch";
 import { onboardingSchema } from "@/app/lib/schema";
 import { updateUser } from "@/actions/user";
+import { resolveIndustryProfile } from "@/app/lib/industry-profile";
+import ProfileIllustration from "./profile-illustration";
 
-const OnboardingForm = ({ industries }) => {
+const OnboardingForm = ({ industries, profile }) => {
   const router = useRouter();
-  const [selectedIndustry, setSelectedIndustry] = useState(null);
+  const selection = resolveIndustryProfile(industries, profile?.industry);
 
   const {
     loading: updateLoading,
@@ -47,56 +49,50 @@ const OnboardingForm = ({ industries }) => {
     setValue,
     watch,
   } = useForm({
-    resolver: zodResolver(onboardingSchema),
+    resolver: zodResolver(onboardingSchema, undefined, { raw: true }),
+    defaultValues: {
+      industry: selection?.industry.id ?? "",
+      subIndustry: selection?.specialization ?? "",
+      experience: profile?.experience == null ? "" : String(profile.experience),
+      skills: profile?.skills?.join(", ") ?? "",
+      bio: profile?.bio ?? "",
+    },
   });
 
-  const onSubmit = async (values) => {
-    try {
-      const formattedIndustry = `${values.industry}-${values.subIndustry
-        .toLowerCase()
-        .replace(/ /g, "-")}`;
-
-      await updateUserFn({
-        ...values,
-        industry: formattedIndustry,
-      });
-    } catch (error) {
-      console.error("Onboarding error:", error);
-    }
-  };
+  const onSubmit = (values) => updateUserFn(values);
 
   useEffect(() => {
     if (updateResult?.success && !updateLoading) {
-      toast.success("Profile completed successfully!");
-      router.push("/dashboard");
+      toast.success(profile ? "Profile updated" : "Profile completed");
+      router.replace("/dashboard");
       router.refresh();
     }
-  }, [updateResult, updateLoading]);
+  }, [updateResult, updateLoading, profile, router]);
 
   const watchIndustry = watch("industry");
-
+  const selectedIndustry = industries.find((industry) => industry.id === watchIndustry);
   return (
-    <div className="flex items-center justify-center bg-background">
-      <Card className="w-full max-w-lg mt-10 mx-2">
-        <CardHeader>
-          <CardTitle className="gradient-title text-4xl">
-            Complete Your Profile
-          </CardTitle>
-          <CardDescription>
-            Select your industry to get personalized career insights and
-            recommendations.
+    <div className="mx-auto grid max-w-6xl gap-4 lg:grid-cols-[0.85fr_1.15fr] lg:gap-6">
+      <ProfileIllustration />
+      <Card className="min-w-0 rounded-3xl border-blue-400/20 bg-gradient-to-br from-card to-background">
+        <CardHeader className="p-5 sm:p-8">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            {profile ? "Edit profile" : "Complete your profile"}
+          </h1>
+          <CardDescription className="max-w-lg text-base leading-relaxed">
+            {profile
+              ? "Update your career details and the industry shown on your dashboard."
+              : "Select your industry to get personalized career insights and recommendations."}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-5 pb-5 sm:px-8 sm:pb-8">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-2">
               <Label htmlFor="industry">Industry</Label>
               <Select
+                value={watchIndustry}
                 onValueChange={(value) => {
                   setValue("industry", value);
-                  setSelectedIndustry(
-                    industries.find((ind) => ind.id === value)
-                  );
                   setValue("subIndustry", "");
                 }}
               >
@@ -125,6 +121,7 @@ const OnboardingForm = ({ industries }) => {
               <div className="space-y-2">
                 <Label htmlFor="subIndustry">Specialization</Label>
                 <Select
+                  value={watch("subIndustry")}
                   onValueChange={(value) => setValue("subIndustry", value)}
                 >
                   <SelectTrigger id="subIndustry">
@@ -186,7 +183,7 @@ const OnboardingForm = ({ industries }) => {
               <Textarea
                 id="bio"
                 placeholder="Tell us about your professional background..."
-                className="h-32"
+                className="min-h-24"
                 {...register("bio")}
               />
               {errors.bio && (
@@ -194,16 +191,21 @@ const OnboardingForm = ({ industries }) => {
               )}
             </div>
 
-            <Button type="submit" className="w-full" disabled={updateLoading}>
+            <Button type="submit" className="h-11 w-full" disabled={updateLoading}>
               {updateLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   Saving...
                 </>
               ) : (
-                "Complete Profile"
+                profile ? "Save changes" : "Complete profile"
               )}
             </Button>
+            {profile && (
+              <Button asChild variant="ghost" className="w-full">
+                <Link href="/dashboard">Cancel</Link>
+              </Button>
+            )}
           </form>
         </CardContent>
       </Card>

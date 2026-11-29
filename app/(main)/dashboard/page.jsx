@@ -1,21 +1,32 @@
-import { getIndustryInsights } from "@/actions/dashboard";
-import DashboardView from "./_component/dashboard-view";
-import { getUserOnboardingStatus } from "@/actions/user";
 import { redirect } from "next/navigation";
+import { getIndustryInsights } from "@/actions/dashboard";
+import { getUserOnboardingStatus } from "@/actions/user";
+import { industries } from "@/data/industries";
+import { resolveIndustryProfile } from "@/app/lib/industry-profile";
+import { isDatabaseUnavailable } from "@/lib/database-error";
+import DatabaseUnavailable from "./_component/database-unavailable";
+import DashboardHero from "./_component/dashboard-hero";
+import DashboardView from "./_component/dashboard-view";
 
 export default async function DashboardPage() {
-  const { isOnboarded } = await getUserOnboardingStatus();
-
-  // If not onboarded, redirect to onboarding page
-  // Skip this check if already on the onboarding page
-  if (!isOnboarded) {
-    redirect("/onboarding");
+  let insights;
+  try {
+    const { isOnboarded } = await getUserOnboardingStatus();
+    if (isOnboarded) insights = await getIndustryInsights();
+  } catch (error) {
+    if (!isDatabaseUnavailable(error)) throw error;
+    return <DatabaseUnavailable />;
   }
 
-  const insights = await getIndustryInsights();
+  if (!insights) redirect("/onboarding");
+  const selection = resolveIndustryProfile(industries, insights.industry);
 
   return (
-    <div className="container mx-auto">
+    <div className="space-y-8">
+      <DashboardHero
+        industry={selection?.industry.name ?? insights.industry.replaceAll("-", " ")}
+        specialization={selection?.specialization}
+      />
       <DashboardView insights={insights} />
     </div>
   );

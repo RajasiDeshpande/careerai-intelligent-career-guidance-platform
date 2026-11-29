@@ -1,72 +1,35 @@
-"use client";
-
-import React, { useEffect, useRef } from "react";
-import Image from "next/image";
-import { Button } from "@/components/ui/button";
+import InterviewPreview from "./interview-preview";
 import Link from "next/link";
+import { Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
-const HeroSection = () => {
-  const imageRef = useRef(null);
-
-  useEffect(() => {
-    const imageElement = imageRef.current;
-
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY;
-      const scrollThreshold = 100;
-
-      if (scrollPosition > scrollThreshold) {
-        imageElement.classList.add("scrolled");
-      } else {
-        imageElement.classList.remove("scrolled");
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
+export default function HeroSection() {
   return (
-    <section className="w-full pt-36 md:pt-48 pb-10">
-      <div className="space-y-6 text-center">
-        <div className="space-y-6 mx-auto">
-          <h1 className="text-5xl font-bold md:text-6xl lg:text-7xl xl:text-8xl gradient-title animate-gradient">
-            Your AI Career Coach for
-            <br />
-            Professional Success
-          </h1>
-          <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl">
-            Advance your career with personalized guidance, interview prep, and
-            AI-powered tools for job success.
+    <section className="career-hero">
+      <div className="career-shell grid items-center gap-12 lg:grid-cols-[0.87fr_1.13fr] lg:gap-10">
+        <div className="career-enter">
+          <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-sm font-medium text-primary">
+            <Sparkles aria-hidden="true" className="size-4" />
+            AI career coach
           </p>
-        </div>
-        <div className="flex justify-center space-x-4">
-          <Link href="/dashboard">
-            <Button size="lg" className="px-8">
-              Get Started
+          <h1 className="mt-6 text-balance text-5xl font-extrabold leading-[0.99] tracking-[-0.065em] sm:text-6xl xl:text-7xl">
+            Make your next <span className="text-primary">career move.</span>
+          </h1>
+          <p className="mt-6 max-w-md text-pretty text-lg leading-relaxed text-muted-foreground">
+            Explore your industry, build stronger applications, and practice for
+            interviews with guidance tailored to your role.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button asChild size="lg" className="h-12 px-6">
+              <Link href="/dashboard">Get started</Link>
             </Button>
-          </Link>
-          <Link href="LINK">
-            <Button size="lg" variant="outline" className="px-8">
-              Watch Demo
+            <Button asChild size="lg" variant="outline" className="h-12 px-6">
+              <Link href="#features">Explore tools</Link>
             </Button>
-          </Link>
-        </div>
-        <div className="hero-image-wrapper mt-5 md:mt-0">
-          <div ref={imageRef} className="hero-image">
-            <Image
-              src="/banner.png"
-              width={1280}
-              height={720}
-              alt="Dashboard Preview"
-              className="rounded-lg shadow-2xl border mx-auto"
-              priority
-            />
           </div>
         </div>
+        <InterviewPreview />
       </div>
     </section>
   );
-};
-
-export default HeroSection;
+}

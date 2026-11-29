@@ -1,0 +1,77 @@
+.hero {
+  background: radial-gradient(ellipse at 85% 25%, #123967, transparent 60%),
+    linear-gradient(115deg, #0b1423, #0a1b32);
+}
+
+.visual {
+  position: absolute;
+  inset: 0 2% 0 auto;
+  display: none;
+  width: 41%;
+  max-width: 24rem;
+  place-items: center;
+  color: #a6d4ff;
+  pointer-events: none;
+}
+
+.visual::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background-image: radial-gradient(#7abaff55 1px, transparent 1px);
+  background-size: 16px 16px;
+  mask-image: radial-gradient(ellipse, black 12%, transparent 72%);
+}
+
+.orbit,
+.core,
+.tile {
+  position: absolute;
+  display: grid;
+  place-items: center;
+}
+
+.orbit {
+  width: 11rem;
+  aspect-ratio: 1;
+  border: 1px dashed #62aaff66;
+  border-radius: 50%;
+}
+
+.core {
+  width: 7rem;
+  aspect-ratio: 1;
+  border: 1px solid #62aaff99;
+  border-radius: 32%;
+  background: linear-gradient(155deg, #1c5087, #0b1a31);
+  box-shadow: 0 0 48px #3898ff40, inset 0 0 16px #8bc4ff20;
+}
+
+.tile {
+  width: 2.85rem;
+  aspect-ratio: 1;
+  border: 1px solid #62aaff66;
+  border-radius: 0.85rem;
+  background: #102642;
+}
+
+.chart { top: 17%; right: 20%; }
+.chip { bottom: 15%; left: 18%; }
+
+@media (min-width: 768px) {
+  .visual { display: grid; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .core,
+  .tile {
+    animation: drift 3.6s ease-in-out;
+  }
+
+  .chip { animation-delay: 450ms; }
+  .chart { animation-delay: 700ms; }
+}
+
+@keyframes drift {
+  50% { transform: translateY(-9px); }
+}
