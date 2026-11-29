@@ -2,10 +2,8 @@
 
 import { db } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
-import { GoogleGenerativeAI } from "@google/generative-ai";
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+import { generateAIText } from "@/lib/ai-provider";
+import { revalidatePath } from "next/cache";
 
 export async function generateCoverLetter(data) {
   const { userId } = await auth();
@@ -44,8 +42,7 @@ export async function generateCoverLetter(data) {
   `;
 
   try {
-    const result = await model.generateContent(prompt);
-    const content = result.response.text().trim();
+    const content = await generateAIText("cover-letter", prompt);
 
     const coverLetter = await db.coverLetter.create({
       data: {
@@ -101,6 +98,34 @@ export async function getCoverLetter(id) {
       userId: user.id,
     },
   });
+}
+
+export async function updateCoverLetter(id, content) {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Unauthorized");
+
+  if (typeof id !== "string" || !/^c[a-z0-9]{24}$/.test(id)) {
+    throw new Error("Invalid cover letter ID");
+  }
+  if (typeof content !== "string" || !content.trim()) {
+    throw new Error("Enter cover letter text before saving");
+  }
+
+  const user = await db.user.findUnique({
+    where: { clerkUserId: userId },
+  });
+
+  if (!user) throw new Error("User not found");
+
+  // Match ownership in the update itself so a stale or foreign ID cannot write.
+  const updated = await db.coverLetter.update({
+    where: { id, userId: user.id },
+    data: { content },
+    select: { content: true },
+  });
+
+  revalidatePath("/ai-cover-letter/" + id);
+  return updated;
 }
 
 export async function deleteCoverLetter(id) {

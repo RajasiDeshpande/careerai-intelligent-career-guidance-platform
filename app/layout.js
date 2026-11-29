@@ -1,4 +1,5 @@
 import "./globals.css";
+import Link from "next/link";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "sonner";
 import Header from "@/components/header";
@@ -41,7 +42,12 @@ export default function RootLayout({ children }) {
 
             <footer className="border-t border-border bg-card py-7">
               <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
-                <p>Made with 💗 by AlgoNauts</p>
+                <p>
+                  Made with 💗 by{" "}
+                  <Link href="/algonauts" className="text-primary underline underline-offset-4">
+                    Team AlgoNauts
+                  </Link>
+                </p>
               </div>
             </footer>
           </ThemeProvider>

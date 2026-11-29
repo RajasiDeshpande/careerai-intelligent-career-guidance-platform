@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { toast } from "sonner";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -20,12 +19,12 @@ import { BarLoader } from "react-spinners";
 export default function Quiz() {
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState([]);
-  const [showExplanation, setShowExplanation] = useState(false);
 
   const {
     loading: generatingQuiz,
     fn: generateQuizFn,
     data: quizData,
+    setData: setQuizData,
   } = useFetch(generateQuiz);
 
   const {
@@ -35,53 +34,33 @@ export default function Quiz() {
     setData: setResultData,
   } = useFetch(saveQuizResult);
 
-  useEffect(() => {
-    if (quizData) {
-      setAnswers(new Array(quizData.length).fill(null));
-    }
-  }, [quizData]);
-
   const handleAnswer = (answer) => {
-    const newAnswers = [...answers];
-    newAnswers[currentQuestion] = answer;
-    setAnswers(newAnswers);
+    setAnswers((previous) => {
+      const next = [...previous];
+      next[currentQuestion] = answer;
+      return next;
+    });
   };
 
   const handleNext = () => {
-    if (currentQuestion < quizData.length - 1) {
+    const { attemptId, questions } = quizData;
+    if (currentQuestion < questions.length - 1) {
       setCurrentQuestion(currentQuestion + 1);
-      setShowExplanation(false);
-    } else {
-      finishQuiz();
+      return;
     }
-  };
 
-  const calculateScore = () => {
-    let correct = 0;
-    answers.forEach((answer, index) => {
-      if (answer === quizData[index].correctAnswer) {
-        correct++;
-      }
-    });
-    return (correct / quizData.length) * 100;
-  };
-
-  const finishQuiz = async () => {
-    const score = calculateScore();
-    try {
-      await saveQuizResultFn(quizData, answers, score);
-      toast.success("Quiz completed!");
-    } catch (error) {
-      toast.error(error.message || "Failed to save quiz results");
-    }
+    saveQuizResultFn(attemptId, questions.map(({ id }, index) => ({
+      questionId: id,
+      selectedOption: answers[index],
+    })));
   };
 
   const startNewQuiz = () => {
     setCurrentQuestion(0);
     setAnswers([]);
-    setShowExplanation(false);
-    generateQuizFn();
+    setQuizData(null);
     setResultData(null);
+    generateQuizFn();
   };
 
   if (generatingQuiz) {
@@ -118,20 +97,22 @@ export default function Quiz() {
     );
   }
 
-  const question = quizData[currentQuestion];
+  const { questions } = quizData;
+  const question = questions[currentQuestion];
 
   return (
     <Card className="mx-2">
       <CardHeader>
         <CardTitle>
-          Question {currentQuestion + 1} of {quizData.length}
+          Question {currentQuestion + 1} of {questions.length}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-lg font-medium">{question.question}</p>
         <RadioGroup
           onValueChange={handleAnswer}
-          value={answers[currentQuestion]}
+          value={answers[currentQuestion] ?? ""}
+          disabled={savingResult}
           className="space-y-2"
         >
           {question.options.map((option, index) => (
@@ -141,35 +122,15 @@ export default function Quiz() {
             </div>
           ))}
         </RadioGroup>
-
-        {showExplanation && (
-          <div className="mt-4 p-4 bg-muted rounded-lg">
-            <p className="font-medium">Explanation:</p>
-            <p className="text-muted-foreground">{question.explanation}</p>
-          </div>
-        )}
       </CardContent>
-      <CardFooter className="flex justify-between">
-        {!showExplanation && (
-          <Button
-            onClick={() => setShowExplanation(true)}
-            variant="outline"
-            disabled={!answers[currentQuestion]}
-          >
-            Show Explanation
-          </Button>
-        )}
+      <CardFooter className="justify-end">
         <Button
           onClick={handleNext}
           disabled={!answers[currentQuestion] || savingResult}
-          className="ml-auto"
         >
-          {savingResult && (
-            <BarLoader className="mt-4" width={"100%"} color="gray" />
-          )}
-          {currentQuestion < quizData.length - 1
+          {currentQuestion < questions.length - 1
             ? "Next Question"
-            : "Finish Quiz"}
+            : savingResult ? "Saving..." : "Finish Quiz"}
         </Button>
       </CardFooter>
     </Card>

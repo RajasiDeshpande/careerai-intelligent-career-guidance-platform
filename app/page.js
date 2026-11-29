@@ -56,12 +56,24 @@ export default function LandingPage() {
           <h2 className="career-heading">How it works</h2>
           <ol className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {howItWorks.map((step, index) => (
-              <li key={step.title} className="border-t border-border pt-5">
+              <li key={step.title} className="relative border-t border-border pt-5">
                 <div className="flex items-center justify-between">
                   <div aria-hidden="true" className="career-icon">{step.icon}</div>
                   <span className="text-sm font-semibold text-primary">Step {index + 1}</span>
                 </div>
-                <h3 className="mt-4 text-lg font-semibold">{step.title}</h3>
+                <h3 className="mt-4 text-lg font-semibold">
+                  {step.href ? (
+                    <Link
+                      href={step.href}
+                      prefetch={false}
+                      className="text-primary underline-offset-4 after:absolute after:inset-0 hover:underline focus-visible:underline"
+                    >
+                      {step.title}
+                    </Link>
+                  ) : (
+                    step.title
+                  )}
+                </h3>
                 <p className="mt-2 leading-relaxed text-muted-foreground">{step.description}</p>
               </li>
             ))}

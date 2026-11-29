@@ -23,10 +23,20 @@ export default function HeroSection() {
             <Button asChild size="lg" className="h-12 px-6">
               <Link href="/dashboard">Get started</Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="h-12 px-6">
-              <Link href="#features">Explore tools</Link>
+            <Button
+              type="button"
+              size="lg"
+              variant="outline"
+              className="h-12 px-6"
+              aria-describedby="demo-status"
+              disabled
+            >
+              Watch Demo
             </Button>
           </div>
+          <p id="demo-status" className="mt-2 text-sm text-muted-foreground">
+            Demo coming soon
+          </p>
         </div>
         <InterviewPreview />
       </div>

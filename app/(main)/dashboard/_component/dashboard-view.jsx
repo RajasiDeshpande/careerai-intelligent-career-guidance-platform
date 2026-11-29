@@ -30,7 +30,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 
-const DashboardView = ({ insights }) => {
+const DashboardView = ({ insights, isFallback }) => {
   // Transform salary data for the chart
   const salaryData = insights.salaryRanges.map((range) => ({
     name: range.role,
@@ -68,20 +68,28 @@ const DashboardView = ({ insights }) => {
   const OutlookIcon = getMarketOutlookInfo(insights.marketOutlook).icon;
   const outlookColor = getMarketOutlookInfo(insights.marketOutlook).color;
 
-  // Format dates using date-fns
-  const lastUpdatedDate = format(new Date(insights.lastUpdated), "dd/MM/yyyy");
-  const nextUpdateDistance = formatDistanceToNow(
+  const lastUpdatedDate = isFallback ? null : format(new Date(insights.lastUpdated), "dd/MM/yyyy");
+  const nextUpdateDistance = isFallback ? null : formatDistanceToNow(
     new Date(insights.nextUpdate),
     { addSuffix: true }
   );
 
   return (
     <div className="space-y-6">
+      {isFallback && (
+        <p className="rounded-lg border border-border bg-muted/50 p-4 text-sm text-muted-foreground">
+          Industry insights are unavailable. The figures and trends below are generic examples.
+        </p>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Market overview</h2>
         <Badge variant="outline" className="gap-2 px-3 py-1.5 text-muted-foreground">
-          <CalendarDays aria-hidden="true" className="size-3.5 text-primary" />
-          Last updated {lastUpdatedDate}
+          {isFallback ? "Sample data" : (
+            <>
+              <CalendarDays aria-hidden="true" className="size-3.5 text-primary" />
+              Last updated {lastUpdatedDate}
+            </>
+          )}
         </Badge>
       </div>
 
@@ -96,9 +104,11 @@ const DashboardView = ({ insights }) => {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{insights.marketOutlook}</div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Next update {nextUpdateDistance}
-            </p>
+            {!isFallback && (
+              <p className="mt-1 text-sm text-muted-foreground">
+                Next update {nextUpdateDistance}
+              </p>
+            )}
           </CardContent>
         </Card>
 

@@ -1,35 +1,56 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { db } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { generateAIText } from "@/lib/ai-provider";
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+// Reuse Assessment storage while keeping ungraded rows out of completed history.
+const PENDING_CATEGORY = "Technical:Pending";
+const COMPLETED_CATEGORY = "Technical";
+const QUESTION_COUNT = 10;
+const questionText = z.string().trim().min(1);
+const quizSchema = z.object({
+  questions: z.array(z.object({
+    question: questionText,
+    options: z.array(questionText).length(4),
+    correctAnswer: questionText,
+    explanation: questionText,
+  }).refine(({ options, correctAnswer }) =>
+    new Set(options).size === options.length && options.includes(correctAnswer)
+  )).length(QUESTION_COUNT),
+});
 
-export async function generateQuiz() {
+const attemptIdSchema = z.string().cuid();
+const answersSchema = z.array(z.object({
+  questionId: z.string().uuid(),
+  selectedOption: z.string().min(1),
+}).strict()).length(QUESTION_COUNT);
+
+async function getQuizUser() {
   const { userId } = await auth();
   if (!userId) throw new Error("Unauthorized");
 
   const user = await db.user.findUnique({
     where: { clerkUserId: userId },
-    select: {
-      industry: true,
-      skills: true,
-    },
+    select: { id: true, industry: true, skills: true },
   });
-
   if (!user) throw new Error("User not found");
+  return user;
+}
 
+async function generateQuestions(user) {
   const prompt = `
-    Generate 10 technical interview questions for a ${
+    Generate ${QUESTION_COUNT} technical interview questions for a ${
       user.industry
     } professional${
     user.skills?.length ? ` with expertise in ${user.skills.join(", ")}` : ""
   }.
-    
+
     Each question should be multiple choice with 4 options.
-    
+
     Return the response in this JSON format only, no additional text:
     {
       "questions": [
@@ -44,17 +65,11 @@ export async function generateQuiz() {
   `;
 
   try {
-    const result = await model.generateContent(prompt);
-    const response = result.response;
-    const text = response.text();
-    const cleanedText = text.replace(/```(?:json)?\n?/g, "").trim();
-    const quiz = JSON.parse(cleanedText);
-
+    const quiz = await generateAIText("interview-quiz", prompt, quizSchema);
     return quiz.questions;
   } catch (error) {
-    console.error("Error generating quiz with Gemini:", error.message);
-    
-    // Fallback questions so mock interview never crashes even if API key is invalid
+    console.error("Error generating quiz:", error.message);
+
     return [
       {
         question: `In modern ${user.industry || "software"} development, what is the primary benefit of continuous integration (CI)?`,
@@ -170,28 +185,31 @@ export async function generateQuiz() {
   }
 }
 
-export async function saveQuizResult(questions, answers, score) {
-  const { userId } = await auth();
-  if (!userId) throw new Error("Unauthorized");
-
-  const user = await db.user.findUnique({
-    where: { clerkUserId: userId },
+export async function generateQuiz() {
+  const user = await getQuizUser();
+  const questions = (await generateQuestions(user)).map((question) => ({
+    ...question,
+    id: randomUUID(),
+  }));
+  const attempt = await db.assessment.create({
+    data: {
+      userId: user.id,
+      category: PENDING_CATEGORY,
+      quizScore: 0,
+      questions,
+    },
+    select: { id: true },
   });
 
-  if (!user) throw new Error("User not found");
+  return {
+    attemptId: attempt.id,
+    questions: questions.map(({ id, question, options }) => ({ id, question, options })),
+  };
+}
 
-  const questionResults = questions.map((q, index) => ({
-    question: q.question,
-    answer: q.correctAnswer,
-    userAnswer: answers[index],
-    isCorrect: q.correctAnswer === answers[index],
-    explanation: q.explanation,
-  }));
-
-  // Get wrong answers
+async function getImprovementTip(industry, questionResults) {
   const wrongAnswers = questionResults.filter((q) => !q.isCorrect);
 
-  // Only generate improvement tips if there are wrong answers
   let improvementTip = null;
   if (wrongAnswers.length > 0) {
     const wrongQuestionsText = wrongAnswers
@@ -202,7 +220,7 @@ export async function saveQuizResult(questions, answers, score) {
       .join("\n\n");
 
     const improvementPrompt = `
-      The user got the following ${user.industry} technical interview questions wrong:
+      The user got the following ${industry} technical interview questions wrong:
 
       ${wrongQuestionsText}
 
@@ -213,32 +231,70 @@ export async function saveQuizResult(questions, answers, score) {
     `;
 
     try {
-      const tipResult = await model.generateContent(improvementPrompt);
-
-      improvementTip = tipResult.response.text().trim();
-      console.log(improvementTip);
+      improvementTip = await generateAIText("interview-tip", improvementPrompt);
     } catch (error) {
       console.error("Error generating improvement tip:", error);
       // Continue without improvement tip if generation fails
     }
   }
 
-  try {
-    const assessment = await db.assessment.create({
-      data: {
-        userId: user.id,
-        quizScore: score,
-        questions: questionResults,
-        category: "Technical",
-        improvementTip,
-      },
-    });
+  return improvementTip;
+}
 
-    return assessment;
-  } catch (error) {
-    console.error("Error saving quiz result:", error);
-    throw new Error("Failed to save quiz result");
+export async function saveQuizResult(attemptId, answers) {
+  const user = await getQuizUser();
+  if (!attemptIdSchema.safeParse(attemptId).success) {
+    throw new Error("Invalid quiz attempt");
   }
+
+  const where = { id: attemptId, userId: user.id };
+  const attempt = await db.assessment.findUnique({ where });
+  if (attempt?.category === COMPLETED_CATEGORY) return attempt;
+  if (attempt?.category !== PENDING_CATEGORY) throw new Error("Quiz attempt not found");
+
+  const submission = answersSchema.safeParse(answers);
+  if (!submission.success || submission.data.length !== attempt.questions.length) {
+    throw new Error("Select one valid answer for every question");
+  }
+  const selections = new Map(submission.data.map(({ questionId, selectedOption }) => [questionId, selectedOption]));
+  if (selections.size !== attempt.questions.length) {
+    throw new Error("Select one valid answer for every question");
+  }
+
+  const questionResults = attempt.questions.map((question) => {
+    const userAnswer = selections.get(question.id);
+    if (!question.options.includes(userAnswer)) {
+      throw new Error("Select one valid answer for every question");
+    }
+    return {
+      question: question.question,
+      answer: question.correctAnswer,
+      userAnswer,
+      isCorrect: question.correctAnswer === userAnswer,
+      explanation: question.explanation,
+    };
+  });
+
+  const correctCount = questionResults.filter(({ isCorrect }) => isCorrect).length;
+  const improvementTip = await getImprovementTip(user.industry, questionResults);
+
+  // Only the first submission can transition this row to completed.
+  const update = await db.assessment.updateMany({
+    where: { ...where, category: PENDING_CATEGORY },
+    data: {
+      category: COMPLETED_CATEGORY,
+      quizScore: correctCount / questionResults.length * 100,
+      questions: questionResults,
+      improvementTip,
+      // Historical assessment dates represent when a quiz was completed.
+      createdAt: new Date(),
+    },
+  });
+
+  const result = await db.assessment.findUnique({ where });
+  if (result?.category !== COMPLETED_CATEGORY) throw new Error("Failed to save quiz result");
+  if (update.count) revalidatePath("/interview");
+  return result;
 }
 
 export async function getAssessments() {
@@ -255,10 +311,9 @@ export async function getAssessments() {
     const assessments = await db.assessment.findMany({
       where: {
         userId: user.id,
+        category: { not: PENDING_CATEGORY },
       },
-      orderBy: {
-        createdAt: "asc",
-      },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     });
 
     return assessments;

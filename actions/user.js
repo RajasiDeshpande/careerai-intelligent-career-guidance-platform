@@ -3,7 +3,7 @@
 import { db } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
-import { generateAIInsights } from "./dashboard";
+import { generateInitialIndustryInsights, nextIndustryUpdate } from "@/lib/industry-insights";
 import { onboardingSchema } from "@/app/lib/schema";
 import { formatIndustryId } from "@/app/lib/industry-profile";
 import { industries } from "@/data/industries";
@@ -32,7 +32,7 @@ export async function updateUser(input) {
     const existingInsight = await db.industryInsight.findUnique({
       where: { industry: industryId },
     });
-    const insights = existingInsight ? null : await generateAIInsights(industryId);
+    const insights = existingInsight ? null : await generateInitialIndustryInsights(industryId);
 
     const result = await db.$transaction(async (tx) => {
       const industryInsight = existingInsight ?? await tx.industryInsight.upsert({
@@ -41,7 +41,7 @@ export async function updateUser(input) {
         create: {
           ...insights,
           industry: industryId,
-          nextUpdate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+          nextUpdate: nextIndustryUpdate(),
         },
       });
 

@@ -1,0 +1,425 @@
+.page {
+  --page-ink: #f8fafc;
+  --page-muted: #a5b4c7;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding-top: 64px;
+  overflow-x: hidden;
+  color: var(--page-ink);
+  background:
+    radial-gradient(circle at 14% 18%, rgba(69, 240, 212, 0.22), transparent 26rem),
+    radial-gradient(circle at 83% 10%, rgba(255, 122, 200, 0.2), transparent 22rem),
+    radial-gradient(circle at 72% 86%, rgba(255, 209, 102, 0.14), transparent 26rem),
+    linear-gradient(135deg, #05060a 0%, #141116 44%, #06120f 100%);
+  font-family: "Inter", "Segoe UI", sans-serif;
+  isolation: isolate;
+}
+
+.page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(115deg, transparent 0 42%, rgba(255, 255, 255, 0.12) 48%, transparent 54% 100%),
+    radial-gradient(circle at center, transparent 0, rgba(0, 0, 0, 0.62) 100%);
+  mix-blend-mode: screen;
+  opacity: 0.52;
+  z-index: -1;
+}
+
+.header {
+  position: relative;
+  width: min(1120px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 76px 0 34px;
+  text-align: center;
+}
+
+.backLink {
+  position: absolute;
+  top: 30px;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  color: #dbe7f3;
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(16px);
+  transition: transform 220ms ease, border-color 220ms ease, color 220ms ease, background 220ms ease;
+}
+
+.backLink:hover,
+.backLink:focus-visible {
+  color: #ffffff;
+  border-color: rgba(69, 240, 212, 0.58);
+  background: rgba(69, 240, 212, 0.12);
+  outline: none;
+  transform: translateX(-3px);
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: #45f0d4;
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+
+.title {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(2.8rem, 9.2vw, 6.8rem);
+  font-weight: 950;
+  line-height: 1.06;
+  letter-spacing: 0;
+}
+
+.word {
+  position: relative;
+  display: inline-block;
+  cursor: default;
+  background: linear-gradient(90deg, #ff4d6d, #ff9f1c, #f9dc5c, #3ddc97, #21c7ff, #9b5cff, #ff4dcb, #ff4d6d);
+  background-size: 320% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 34px rgba(69, 240, 212, 0.24);
+  animation: algonautsTextSweep 3.4s linear infinite;
+  transition: filter 240ms ease, transform 240ms ease;
+}
+
+.word::before,
+.word::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 999px;
+  transform: scaleX(1);
+  transform-origin: center;
+  transition: transform 300ms ease, opacity 300ms ease;
+}
+
+.word::before {
+  bottom: -9px;
+  background: linear-gradient(90deg, #ff4d6d, #ff9f1c, #f9dc5c, #3ddc97, #21c7ff, #9b5cff, #ff4dcb, #ff4d6d);
+  background-size: 320% 100%;
+  box-shadow: 0 0 22px rgba(69, 240, 212, 0.54);
+  animation: algonautsTextSweep 3.4s linear infinite;
+}
+
+.word::after {
+  bottom: -18px;
+  width: 58%;
+  margin: 0 auto;
+  background: linear-gradient(90deg, rgba(255, 77, 109, 0.58), rgba(33, 199, 255, 0.72), rgba(255, 77, 203, 0.58));
+  background-size: 320% 100%;
+  filter: blur(1px);
+  opacity: 0.84;
+  animation: algonautsTextSweep 3.4s linear infinite;
+}
+
+.word:hover,
+.word:focus-visible {
+  filter: brightness(1.14) saturate(1.16);
+  outline: none;
+  transform: translateY(-2px);
+}
+
+.subtitle {
+  max-width: 650px;
+  margin: 30px auto 0;
+  color: var(--page-muted);
+  font-size: clamp(1rem, 2vw, 1.18rem);
+  font-weight: 650;
+}
+
+.teamGrid {
+  width: min(1180px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 18px 0 72px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.profileCard {
+  --card-accent: #45f0d4;
+  position: relative;
+  min-width: 0;
+  border-radius: 8px;
+  padding: 1px;
+  overflow: hidden;
+  color: #ffffff;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.04)),
+    conic-gradient(from 120deg, rgba(69, 240, 212, 0.72), rgba(255, 122, 200, 0.68), rgba(255, 209, 102, 0.62), rgba(143, 255, 136, 0.58), rgba(69, 240, 212, 0.72));
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.38);
+  transform: translateY(0);
+  transition: transform 280ms ease, box-shadow 280ms ease, filter 280ms ease;
+}
+
+.profileCard::before {
+  content: "";
+  position: absolute;
+  inset: -55%;
+  background:
+    linear-gradient(115deg, transparent 34%, rgba(255, 255, 255, 0.55) 48%, transparent 62%),
+    radial-gradient(circle, rgba(255, 255, 255, 0.18), transparent 36%);
+  opacity: 0;
+  transform: translateX(-22%) rotate(12deg);
+  transition: opacity 260ms ease, transform 520ms ease;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.profileCard::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+
+.profileCard:hover,
+.profileCard:focus-within {
+  transform: translateY(-12px);
+  box-shadow:
+    0 24px 62px rgba(0, 0, 0, 0.44),
+    0 0 46px color-mix(in srgb, var(--card-accent) 44%, transparent);
+  filter: saturate(1.12);
+}
+
+.profileCard:hover::before,
+.profileCard:focus-within::before {
+  opacity: 1;
+  transform: translateX(22%) rotate(12deg);
+}
+
+.photoShell {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 7px 7px 0 0;
+  background: #111316;
+}
+
+.photoShell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(0, 0, 0, 0.72), transparent 46%),
+    radial-gradient(circle at 50% 14%, color-mix(in srgb, var(--card-accent) 26%, transparent), transparent 42%);
+  opacity: 0.9;
+  transition: opacity 260ms ease;
+  pointer-events: none;
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  filter: saturate(0.96) contrast(1.04);
+  transform: scale(1);
+  transition: transform 420ms ease, filter 320ms ease;
+}
+
+.photoShine {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(120deg, transparent 12%, rgba(255, 255, 255, 0.26) 34%, transparent 58%),
+    repeating-linear-gradient(100deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 8px);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform: translateX(-45%);
+  transition: opacity 260ms ease, transform 460ms ease;
+  pointer-events: none;
+}
+
+.profileCard:hover .photo,
+.profileCard:focus-within .photo {
+  transform: scale(1.075);
+  filter: saturate(1.12) contrast(1.08);
+}
+
+.profileCard:hover .photoShell::after,
+.profileCard:focus-within .photoShell::after {
+  opacity: 0.66;
+}
+
+.profileCard:hover .photoShine,
+.profileCard:focus-within .photoShine {
+  opacity: 1;
+  transform: translateX(40%);
+}
+
+.cardBody {
+  position: relative;
+  z-index: 3;
+  min-height: 132px;
+  padding: 22px 20px 20px;
+  border-radius: 0 0 7px 7px;
+  text-align: center;
+  background:
+    linear-gradient(145deg, rgba(15, 16, 20, 0.96), rgba(24, 26, 31, 0.9)),
+    radial-gradient(circle at top left, color-mix(in srgb, var(--card-accent) 24%, transparent), transparent 52%);
+}
+
+.cardBody h2 {
+  margin: 0 0 16px;
+  color: #f8fafc;
+  font-size: clamp(1.02rem, 1.8vw, 1.3rem);
+  line-height: 1.12;
+  font-weight: 900;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+.departmentPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 12px;
+  margin: 0 auto;
+  border: 1px solid color-mix(in srgb, var(--card-accent) 45%, transparent);
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--card-accent) 82%, #ffffff);
+  background: color-mix(in srgb, var(--card-accent) 12%, rgba(255, 255, 255, 0.04));
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.departmentIcon {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+@keyframes algonautsTextSweep {
+  to {
+    background-position: 320% 0;
+  }
+}
+
+@media (max-width: 980px) {
+  .header {
+    padding-top: 88px;
+  }
+
+  .teamGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .header,
+  .teamGrid {
+    width: min(100% - 28px, 420px);
+  }
+
+  .header {
+    padding: 86px 0 28px;
+  }
+
+  .backLink {
+    top: 22px;
+  }
+
+  .subtitle {
+    margin-top: 26px;
+  }
+
+  .teamGrid {
+    grid-template-columns: 1fr;
+    padding-bottom: 42px;
+  }
+
+  .cardBody {
+    min-height: 116px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word,
+  .word::before,
+  .word::after {
+    animation: none;
+  }
+
+  .profileCard,
+  .profileCard::before,
+  .word,
+  .photo,
+  .photoShine {
+    transition-duration: 1ms;
+  }
+}
+
+@media (max-height: 820px) {
+  .header {
+    padding: 56px 0 20px;
+  }
+
+  .backLink {
+    top: 18px;
+  }
+
+  .title {
+    font-size: clamp(2.2rem, 6.6vw, 4.8rem);
+  }
+
+  .subtitle {
+    margin-top: 18px;
+    font-size: clamp(0.95rem, 1.6vw, 1.05rem);
+  }
+
+  .teamGrid {
+    padding: 10px 0 36px;
+    gap: 14px;
+  }
+
+  .photoShell {
+    aspect-ratio: 5 / 6;
+  }
+
+  .cardBody {
+    min-height: 96px;
+    padding: 16px 16px 14px;
+  }
+}
+
+@media (max-height: 720px) {
+  .header {
+    padding: 44px 0 16px;
+  }
+
+  .teamGrid {
+    padding-bottom: 24px;
+  }
+
+  .title {
+    font-size: clamp(2rem, 6vw, 4.2rem);
+  }
+
+  .subtitle {
+    margin-top: 14px;
+  }
+}
+
