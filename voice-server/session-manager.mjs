@@ -147,10 +147,12 @@ export class VoiceInterviewSessionManager {
 
       await Promise.all([this.stt.connect(), this.tts.connect()]);
 
-      await this.db.voiceInterviewSession.update({
-        where: { id: this.sessionId },
-        data: { status: "IN_PROGRESS" },
-      });
+      this.db.voiceInterviewSession
+        .update({
+          where: { id: this.sessionId },
+          data: { status: "IN_PROGRESS" },
+        })
+        .catch(() => {});
 
       this.durationTimer = setTimeout(() => {
         this.finishInterview("duration_limit").catch(() => {});

@@ -9,9 +9,10 @@ export class DeepgramSTTClient {
     apiKey,
     model = "nova-3",
     sampleRate = 16000,
-    endpointingMs = 500,
-    utteranceEndMs = 1200,
-    minSilenceCommitMs = 950,
+    endpointingMs = 350,
+    utteranceEndMs = 1000,
+    minSilenceCommitMs = 120,
+    incompleteGraceMs = 650,
     onInterim,
     onSpeechStarted,
     onUtteranceComplete,
@@ -23,6 +24,7 @@ export class DeepgramSTTClient {
     this.endpointingMs = endpointingMs;
     this.utteranceEndMs = utteranceEndMs;
     this.minSilenceCommitMs = minSilenceCommitMs;
+    this.incompleteGraceMs = incompleteGraceMs;
     this.onInterim = onInterim;
     this.onSpeechStarted = onSpeechStarted;
     this.onUtteranceComplete = onUtteranceComplete;
@@ -154,9 +156,11 @@ export class DeepgramSTTClient {
         this.onInterim?.(combined, true);
 
         if (msg.speech_final) {
-          // Wait briefly to avoid cutting off candidates pausing mid-thought.
-          const isShortOrTrailing = combined.split(/\s+/).length < 4 || /[,;:-]$/.test(combined);
-          this._scheduleCommit(isShortOrTrailing ? this.minSilenceCommitMs + 450 : this.minSilenceCommitMs);
+          // Adaptive completion: commit quickly on complete sentences, allow grace on mid-thought pauses.
+          const words = combined.split(/\s+/).length;
+          const isTrailing = /[,;:-]$/.test(combined) || /\b(and|but|so|or|because|that|which|if|when|the|a|to)$/i.test(combined);
+          const delay = words < 4 || isTrailing ? this.incompleteGraceMs : this.minSilenceCommitMs;
+          this._scheduleCommit(delay);
         }
       } else {
         this.lastInterim = transcript;

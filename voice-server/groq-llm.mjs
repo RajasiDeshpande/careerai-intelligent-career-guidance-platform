@@ -56,25 +56,28 @@ Output ONLY the spoken interviewer text — no markdown formatting, no bullet li
  */
 export function createSentenceChunker(onSegment) {
   let buffer = "";
+  let firstEmitted = false;
 
   return {
     push(delta) {
       buffer += delta;
-      // Flush on sentence boundaries (. ? !) followed by whitespace or newline
       while (true) {
         const match = buffer.match(/^([\s\S]*?[.!?])(?:\s+|$)/);
-        if (match && match[1].trim().length >= 12) {
+        if (match && match[1].trim().length >= 10) {
           const segment = match[1].trim();
           buffer = buffer.slice(match[0].length);
+          firstEmitted = true;
           onSegment(segment);
           continue;
         }
-        // Also flush on long comma/semicolon clauses (> 90 chars) for responsiveness
-        if (buffer.length > 90) {
-          const clauseMatch = buffer.match(/^([\s\S]{45,}?[,;:])\s+/);
+        // Flush first clause early (> 32 chars) so TTS starts speaking immediately.
+        const clauseThreshold = firstEmitted ? 85 : 32;
+        if (buffer.length > clauseThreshold) {
+          const clauseMatch = buffer.match(/^([\s\S]{24,}?[,;:])\s+/);
           if (clauseMatch) {
             const segment = clauseMatch[1].trim();
             buffer = buffer.slice(clauseMatch[0].length);
+            firstEmitted = true;
             onSegment(segment);
             continue;
           }
@@ -100,7 +103,7 @@ export async function streamGroqResponse({
   signal,
   onDelta,
   temperature = 0.6,
-  maxTokens = 320,
+  maxTokens = 200,
 }) {
   if (!apiKey) throw new Error("Missing GROQ_API_KEY");
 

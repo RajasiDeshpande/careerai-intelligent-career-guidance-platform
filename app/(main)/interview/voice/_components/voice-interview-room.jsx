@@ -71,7 +71,7 @@ function getVoiceHealthUrl() {
   return parsed.toString();
 }
 
-export default function VoiceInterviewRoom({ profileContext }) {
+export default function VoiceInterviewRoom({ profileContext, presetConfig = null }) {
   const [config, setConfig] = useState({
     role: profileContext?.industry ? `${profileContext.industry.replace(/-/g, " ")} Engineer` : "",
     experienceLevel:
@@ -131,6 +131,15 @@ export default function VoiceInterviewRoom({ profileContext }) {
   useEffect(() => {
     interviewStateRef.current = interviewState;
   }, [interviewState]);
+
+  useEffect(() => {
+    if (presetConfig) {
+      setConfig((prev) => ({
+        ...prev,
+        ...presetConfig,
+      }));
+    }
+  }, [presetConfig]);
 
   // Interview timer runs ONLY while session is in an active conversational state.
   useEffect(() => {

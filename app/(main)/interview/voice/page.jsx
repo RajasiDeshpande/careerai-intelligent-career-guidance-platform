@@ -2,19 +2,27 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getVoiceInterviewContext } from "@/actions/voice-interview";
-import VoiceInterviewRoom from "./_components/voice-interview-room";
+import { getScheduledInterviews } from "@/actions/schedule";
+import VoicePortal from "./_components/voice-portal";
 
 export const metadata = {
   title: "Live AI Voice Interview | CareerAI",
 };
 
 export default async function VoiceInterviewPage() {
-  const profileContext = await getVoiceInterviewContext().catch(() => ({
-    industry: "",
-    skills: [],
-    experience: null,
-    hasResume: false,
-  }));
+  const [profileContext, scheduledData] = await Promise.all([
+    getVoiceInterviewContext().catch(() => ({
+      industry: "",
+      skills: [],
+      experience: null,
+      hasResume: false,
+    })),
+    getScheduledInterviews().catch(() => ({
+      upcoming: [],
+      history: [],
+      reminders: [],
+    })),
+  ]);
 
   return (
     <div className="container mx-auto space-y-6 py-4">
@@ -31,13 +39,12 @@ export default async function VoiceInterviewPage() {
             Live AI Voice Interview
           </h1>
           <p className="text-muted-foreground">
-            Real-time conversational interview powered by streaming speech recognition, Groq LLM, and natural voice synthesis.
+            Start a real-time conversational interview immediately or schedule an upcoming session.
           </p>
         </div>
       </div>
 
-      <VoiceInterviewRoom profileContext={profileContext} />
+      <VoicePortal profileContext={profileContext} scheduledData={scheduledData} />
     </div>
   );
 }
-
