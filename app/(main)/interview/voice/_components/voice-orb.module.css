@@ -1,0 +1,106 @@
+.orbStage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 220px;
+  height: 220px;
+}
+
+.outerRing {
+  position: absolute;
+  inset: 10px;
+  border-radius: 9999px;
+  pointer-events: none;
+  transition: transform 90ms ease-out, opacity 240ms ease;
+}
+
+.orbCore {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  border-radius: 9999px;
+  transition: transform 90ms ease-out, box-shadow 240ms ease, filter 240ms ease;
+  overflow: hidden;
+}
+
+.orbInnerGlow {
+  position: absolute;
+  inset: -25%;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.72), transparent 42%),
+    radial-gradient(circle at 72% 74%, rgba(56, 189, 248, 0.65), transparent 52%),
+    conic-gradient(from 0deg, #3b82f6, #06b6d4, #6366f1, #38bdf8, #3b82f6);
+  filter: blur(8px);
+}
+
+.stateInitializing .orbInnerGlow {
+  animation: orbSpin 2.6s linear infinite;
+}
+
+.stateListening .orbCore {
+  animation: orbPulse 2.8s ease-in-out infinite;
+  box-shadow: 0 0 42px rgba(59, 130, 246, 0.35);
+}
+
+.stateProcessing .orbInnerGlow {
+  animation: orbSpin 1.4s linear infinite, orbBreathe 1.6s ease-in-out infinite;
+}
+
+.stateSpeaking .orbCore {
+  box-shadow: 0 0 56px rgba(56, 189, 248, 0.55);
+}
+
+.statePaused .orbCore {
+  filter: grayscale(0.65) brightness(0.75);
+  box-shadow: 0 0 18px rgba(148, 163, 184, 0.18);
+}
+
+.stateReconnecting .orbCore {
+  animation: orbPulse 1.2s ease-in-out infinite;
+  box-shadow: 0 0 36px rgba(245, 158, 11, 0.45);
+}
+
+.stateError .orbCore {
+  filter: hue-rotate(135deg) saturate(1.2);
+  box-shadow: 0 0 36px rgba(239, 68, 68, 0.45);
+}
+
+.stateCompleted .orbCore {
+  filter: hue-rotate(-45deg) saturate(1.1);
+  box-shadow: 0 0 44px rgba(16, 185, 129, 0.45);
+}
+
+@keyframes orbSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+@keyframes orbBreathe {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbInnerGlow,
+  .orbCore {
+    animation: none !important;
+  }
+}
+

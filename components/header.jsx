@@ -7,6 +7,7 @@ import {
   GraduationCap,
   ChevronDown,
   StarsIcon,
+  Mic,
 } from "lucide-react";
 import Link from "next/link";
 import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
@@ -73,6 +74,12 @@ export default async function Header() {
                   <Link href="/interview" className="h-10 gap-2">
                     <GraduationCap className="h-4 w-4" />
                     Interview Prep
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/interview/voice" className="h-10 gap-2">
+                    <Mic className="h-4 w-4" />
+                    Live AI Interview
                   </Link>
                 </DropdownMenuItem>
               </DropdownMenuContent>

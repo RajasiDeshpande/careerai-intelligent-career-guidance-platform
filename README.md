@@ -234,6 +234,15 @@ DATABASE_URL=postgresql://user:password@ep-your-instance.neon.tech/neondb?sslmod
 
 # Google Gemini API
 GEMINI_API_KEY=your_gemini_api_key
+
+# Silver Phase - Real-Time Voice AI Interview
+DEEPGRAM_API_KEY=your_deepgram_api_key
+DEEPGRAM_STT_MODEL=nova-3
+DEEPGRAM_TTS_MODEL=aura-2-thalia-en
+GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=openai/gpt-oss-20b
+VOICE_SERVER_PORT=8001
+NEXT_PUBLIC_VOICE_WS_URL=ws://localhost:8001
 ```
 
 ### 4. Push Database Schema
@@ -242,12 +251,17 @@ GEMINI_API_KEY=your_gemini_api_key
 npx prisma migrate dev
 ```
 
-### 5. Start Development Server
+### 5. Start Development Servers
 ```bash
+# Start Next.js frontend and WebSocket voice interview server together
+npm run dev:all
+
+# Or start them separately in two terminals:
 npm run dev
+npm run dev:voice
 ```
 
-Visit [`http://localhost:3000`](http://localhost:3000) in your browser!
+Visit [`http://localhost:3000`](http://localhost:3000) in your browser! The WebSocket voice server listens on `ws://localhost:8001` (health check at `http://localhost:8001/health`). Use `wss://` in production.
 
 > **Optional (Inngest Cron Testing):**
 > In a separate terminal, run the Inngest local dev server to trigger scheduled jobs:

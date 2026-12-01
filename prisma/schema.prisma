@@ -24,10 +24,11 @@ model User {
   experience    Int?      // Years of experience
   
   // Relations
-  skills        String[]  // Array of skills
-  assessments   Assessment[]
-  resume        Resume?
-  coverLetter   CoverLetter[]
+  skills          String[]  // Array of skills
+  assessments     Assessment[]
+  voiceInterviews VoiceInterviewSession[]
+  resume          Resume?
+  coverLetter     CoverLetter[]
 }
 
 model Assessment {
@@ -97,4 +98,34 @@ model IndustryInsight {
   nextUpdate    DateTime  // Scheduled update time
 
   @@index([industry])
+}
+
+model VoiceInterviewSession {
+  id                  String    @id @default(cuid())
+  userId              String
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role                String
+  experienceLevel     String
+  difficulty          String
+  interviewType       String
+  durationMinutes     Int?
+  questionLimit       Int?
+  usedResume          Boolean   @default(false)
+  status              String    @default("INITIALIZING") // INITIALIZING, IN_PROGRESS, PAUSED, COMPLETED, INCOMPLETE, ERROR
+  transcript          Json[]
+  coveredTopics       String[]
+  internalEvaluations Json[]
+  report              Json?
+  overallScore        Float?
+  technicalScore      Float?
+  communicationScore  Float?
+  durationSeconds     Int       @default(0)
+  latencyMetrics      Json?
+  startedAt           DateTime  @default(now())
+  completedAt         DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([userId, status])
 }
