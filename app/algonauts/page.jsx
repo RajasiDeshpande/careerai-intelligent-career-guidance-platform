@@ -32,6 +32,12 @@ const teamMembers = [
     photo: "/team/samraddhi.jpeg",
     accent: "#8fff88",
   },
+  {
+    name: "Rohit Kumawat",
+    department: "CSE",
+    photo: "/team/rohit.png",
+    accent: "#9b8cff",
+  },
 ];
 
 export default function AlgoNautsPage() {
@@ -67,7 +73,7 @@ export default function AlgoNautsPage() {
                 src={member.photo}
                 alt={member.name}
                 fill
-                sizes="(min-width: 980px) 25vw, (min-width: 640px) 50vw, 100vw"
+                sizes="(min-width: 1080px) 20vw, (min-width: 640px) 50vw, 100vw"
                 className={styles.photo}
               />
               <div className={styles.photoShine} aria-hidden="true" />

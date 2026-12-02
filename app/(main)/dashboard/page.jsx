@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { getIndustryInsights } from "@/actions/dashboard";
-import { getUserOnboardingStatus } from "@/actions/user";
 import { industries } from "@/data/industries";
 import { resolveIndustryProfile } from "@/app/lib/industry-profile";
 import { isDatabaseUnavailable } from "@/lib/database-error";
@@ -12,8 +11,7 @@ import DashboardView from "./_component/dashboard-view";
 export default async function DashboardPage() {
   let industryInsights;
   try {
-    const { isOnboarded } = await getUserOnboardingStatus();
-    if (isOnboarded) industryInsights = await getIndustryInsights();
+    industryInsights = await getIndustryInsights();
   } catch (error) {
     if (!isDatabaseUnavailable(error)) throw error;
     return <DatabaseUnavailable />;

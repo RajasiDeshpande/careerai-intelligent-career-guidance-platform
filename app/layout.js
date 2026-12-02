@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import "./globals.css";
 import Link from "next/link";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "sonner";
 import Header from "@/components/header";
+import NavigationProgress from "@/components/navigation-progress";
 import { ThemeProvider } from "@/components/theme-provider";
 import { dark } from "@clerk/themes";
 
@@ -36,6 +38,9 @@ export default function RootLayout({ children }) {
             enableSystem={false}
             disableTransitionOnChange
           >
+            <Suspense fallback={null}>
+              <NavigationProgress />
+            </Suspense>
             <Header />
             <main className="min-h-screen">{children}</main>
             <Toaster theme="dark" richColors />

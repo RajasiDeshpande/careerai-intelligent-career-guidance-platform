@@ -17,8 +17,15 @@ function isPortFree(port) {
 }
 
 function buildChildEnv() {
+  const existingNodeOpts = process.env.NODE_OPTIONS || "";
+  const happyEyeballsFlag = "--network-family-autoselection-attempt-timeout=2000";
+  const nodeOptions = existingNodeOpts.includes("network-family-autoselection-attempt-timeout")
+    ? existingNodeOpts
+    : `${existingNodeOpts} ${happyEyeballsFlag}`.trim();
+
   const childEnv = {
     ...process.env,
+    NODE_OPTIONS: nodeOptions,
     WS_NO_BUFFER_UTIL: "1",
     WS_NO_UTF_8_VALIDATE: "1",
   };

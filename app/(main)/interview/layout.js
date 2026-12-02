@@ -1,11 +1,16 @@
 import { Suspense } from "react";
-import { BarLoader } from "react-spinners";
+import RouteLoadingSkeleton from "@/components/route-loading-skeleton";
 
 export default function Layout({ children }) {
   return (
     <div className="px-5">
       <Suspense
-        fallback={<BarLoader className="mt-4" width={"100%"} color="gray" />}
+        fallback={
+          <RouteLoadingSkeleton
+            label="Loading Interview Studio…"
+            subtitle="Preparing placement modules, analytics, and live interview tools."
+          />
+        }
       >
         {children}
       </Suspense>
